@@ -23,6 +23,7 @@ import org.apache.commons.io.FileUtils;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.pnc.api.reqour.dto.AdjustRequest;
 import org.jboss.pnc.api.reqour.dto.InternalGitRepositoryUrl;
+import org.jboss.pnc.common.scm.ScmUrlNormalizer;
 import org.jboss.pnc.reqour.adjust.exception.AdjusterException;
 import org.jboss.pnc.reqour.adjust.model.CloningResult;
 import org.jboss.pnc.reqour.common.GitCommands;
@@ -285,13 +286,24 @@ public class RepositoryFetcherImpl implements RepositoryFetcher {
         }
     }
 
-    private String extractProjectPathFromInternalUrl(InternalGitRepositoryUrl internalUrl) {
-        String result = internalUrl.getReadwriteUrl().split(":")[1];
+    /**
+     * Extracts the git provider's project path (e.g. {@code workspace/subgroup/project}) from the internal URL, for
+     * the tag-protection check. Handles both the legacy scp-like form ({@code git@host:ws/project.git}) and the HTTPS
+     * form ({@code https://host/ws/project.git}).
+     * <p>
+     * {@link ScmUrlNormalizer#getPath()} is used rather than {@link ScmUrlNormalizer#normalize(String)}, which
+     * lower-cases the result; the project path is case-sensitive.
+     *
+     * @param internalUrl internal URL of the downstream repository
+     * @return the project path, without the {@code .git} suffix
+     */
+    static String extractProjectPathFromInternalUrl(InternalGitRepositoryUrl internalUrl) {
+        String path = ScmUrlNormalizer.parse(internalUrl.getReadwriteUrl()).getPath();
         String gitSuffix = ".git";
-        if (result.endsWith(gitSuffix)) {
-            return result.substring(0, result.length() - gitSuffix.length());
+        if (path.endsWith(gitSuffix)) {
+            return path.substring(0, path.length() - gitSuffix.length());
         }
 
-        return result;
+        return path;
     }
 }

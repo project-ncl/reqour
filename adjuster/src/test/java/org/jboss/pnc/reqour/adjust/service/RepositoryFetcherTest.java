@@ -189,6 +189,24 @@ class RepositoryFetcherTest {
     }
 
     @Test
+    void extractProjectPathFromInternalUrl_httpsUrl_returnsProjectPath() {
+        InternalGitRepositoryUrl internalUrl = InternalGitRepositoryUrl.builder()
+                .readwriteUrl("https://gitlab.com/ws/sub/repo.git")
+                .build();
+
+        assertThat(RepositoryFetcherImpl.extractProjectPathFromInternalUrl(internalUrl)).isEqualTo("ws/sub/repo");
+    }
+
+    @Test
+    void extractProjectPathFromInternalUrl_legacyScpLikeUrl_returnsProjectPath() {
+        InternalGitRepositoryUrl internalUrl = InternalGitRepositoryUrl.builder()
+                .readwriteUrl("git@gitlab.com:ws/sub/repo.git")
+                .build();
+
+        assertThat(RepositoryFetcherImpl.extractProjectPathFromInternalUrl(internalUrl)).isEqualTo("ws/sub/repo");
+    }
+
+    @Test
     void testSubmoduleParsing() throws Exception {
         URL url = IOUtils.resourceToURL("/git-files/gitmodule");
         Path path = Paths.get(url.toURI());

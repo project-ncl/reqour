@@ -13,6 +13,19 @@ public class URLUtils {
         return GitRepositoryURLValidator.parseURL(url);
     }
 
+    /**
+     * Puts the SSH user into a non-scp-like SSH URL, e.g. {@code ssh://host/org/repo.git} becomes
+     * {@code ssh://user@host/org/repo.git}.
+     * <p>
+     * The URL is returned unchanged when it is scp-like (which already carries a user), when it already has a user,
+     * or when it is an {@code http}/{@code https} URL: those authenticate with a header (see
+     * {@code GitHttpsCredentials}), so a username would only end up in {@code .git/config} and in git's output for no
+     * benefit.
+     *
+     * @param url the URL to adjust
+     * @param username the SSH user to add
+     * @return the URL with the user added, or the URL unchanged
+     */
     public static String addUsernameToUrl(String url, String username) {
         if (username == null || !isNonScpLike(url)) {
             return url;
@@ -20,7 +33,7 @@ public class URLUtils {
 
         GitRepositoryURLValidator.ParsedURL parsedURL = parseURL(url);
 
-        if (parsedURL == null || parsedURL.getUser() != null) {
+        if (parsedURL == null || parsedURL.getUser() != null || isHttpBased(parsedURL.getProtocol())) {
             return url;
         }
 
@@ -33,6 +46,10 @@ public class URLUtils {
                         .organization(parsedURL.getOrganization())
                         .repository(parsedURL.getRepository())
                         .build());
+    }
+
+    private static boolean isHttpBased(String protocol) {
+        return "http".equalsIgnoreCase(protocol) || "https".equalsIgnoreCase(protocol);
     }
 
     private static boolean isNonScpLike(String url) {

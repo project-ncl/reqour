@@ -61,6 +61,30 @@ public class ProcessExecutorImplTest {
     }
 
     @Test
+    void redactGitConfigValues_hidesTheGitConfigValuesButKeepsTheKeys() {
+        // Randomly generated — not a real credential.
+        String credential = "Authorization: Basic b2F1dGgyOlpaaVVWOEc0ZWhLNmhjUUpuR21sWGt2cDhUekU="; // HashiCorpIgnore
+        Map<String, String> env = Map.of(
+                "GIT_CONFIG_COUNT",
+                "4",
+                "GIT_CONFIG_KEY_0",
+                "http.https://gitlab.example.com/.extraheader",
+                "GIT_CONFIG_VALUE_0",
+                credential);
+
+        String dumped = ProcessExecutorImpl.redactGitConfigValues(env).toString();
+
+        assertThat(dumped).doesNotContain(credential)
+                .contains("GIT_CONFIG_VALUE_0=[REDACTED]")
+                .contains("GIT_CONFIG_KEY_0=http.https://gitlab.example.com/.extraheader");
+    }
+
+    @Test
+    void redactGitConfigValues_nullEnv_returnsEmptyMap() {
+        assertThat(ProcessExecutorImpl.redactGitConfigValues(null)).isEmpty();
+    }
+
+    @Test
     void maskKnownSecrets_masksBasicCredentialInRestHeaders() {
         // Basic token must be ≥20 chars to be matched by LogSanitizer's BASIC_CREDENTIALS pattern.
         // Randomly generated — not a real credential.

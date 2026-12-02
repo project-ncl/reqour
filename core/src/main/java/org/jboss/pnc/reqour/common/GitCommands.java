@@ -31,6 +31,9 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * Handles the composing of git commands (by delegating it into {@link GitUtils}) and then executing it as a shell
  * process (by delegating it into {@link ProcessExecutor}).
+ * <p>
+ * The executor is wrapped in a {@link GitCredentialedProcessExecutor}, so every command run from here carries the
+ * {@link GitHttpsCredentials} environment.
  */
 @ApplicationScoped
 @Slf4j
@@ -49,8 +52,8 @@ public class GitCommands {
     private final ProcessExecutor processExecutor;
 
     @Inject
-    public GitCommands(ProcessExecutor processExecutor) {
-        this.processExecutor = processExecutor;
+    public GitCommands(ProcessExecutor processExecutor, GitHttpsCredentials credentials) {
+        this.processExecutor = new GitCredentialedProcessExecutor(processExecutor, credentials);
     }
 
     private void executeGitCommand(

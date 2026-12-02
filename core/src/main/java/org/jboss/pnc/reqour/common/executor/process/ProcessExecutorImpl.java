@@ -7,6 +7,7 @@ package org.jboss.pnc.reqour.common.executor.process;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -29,6 +30,9 @@ public class ProcessExecutorImpl implements ProcessExecutor {
 
     private final Logger userLogger;
     private final static int MAX_LINE_LENGTH = 8192;
+    /** Owned by {@code GitHttpsCredentials}; one of these values carries the git provider token. */
+    private final static String GIT_CONFIG_VALUE_PREFIX = "GIT_CONFIG_VALUE_";
+    private final static String REDACTED = "[REDACTED]";
 
     @Inject
     public ProcessExecutorImpl(@UserLogger Logger userLogger) {
@@ -63,10 +67,8 @@ public class ProcessExecutorImpl implements ProcessExecutor {
         userLogger.info("Executing {}", maskedCommand);
 
         if (log.isDebugEnabled()) {
-            String maskedEnv = LogSanitizer.maskKnownSecrets(
-                    Optional.ofNullable(processContext.getExtraEnvVariables())
-                            .orElse(Collections.emptyMap())
-                            .toString());
+            String maskedEnv = LogSanitizer
+                    .maskKnownSecrets(redactGitConfigValues(processContext.getExtraEnvVariables()).toString());
             log.debug("Executing {} (env: {})", maskedCommand, maskedEnv);
         }
 
@@ -91,6 +93,26 @@ public class ProcessExecutorImpl implements ProcessExecutor {
 
         execute(processContext);
         return sb.toString();
+    }
+
+    /**
+     * Replaces the values of git's {@code GIT_CONFIG_VALUE_*} variables with a placeholder. One of them carries the
+     * git provider token (as an {@code Authorization} header), and this dump runs in production because debug logging
+     * is enabled for {@code org.jboss.pnc}. Redacting by key keeps {@link LogSanitizer} a second line of defence
+     * rather than the only one.
+     *
+     * @param extraEnvVariables environment about to be logged, may be null
+     * @return a copy with the {@code GIT_CONFIG_VALUE_*} values redacted
+     */
+    static Map<String, String> redactGitConfigValues(Map<String, String> extraEnvVariables) {
+        if (extraEnvVariables == null) {
+            return Collections.emptyMap();
+        }
+
+        Map<String, String> redacted = new LinkedHashMap<>();
+        extraEnvVariables
+                .forEach((k, v) -> redacted.put(k, k.startsWith(GIT_CONFIG_VALUE_PREFIX) ? REDACTED : v));
+        return redacted;
     }
 
     static String logProcessContext(
