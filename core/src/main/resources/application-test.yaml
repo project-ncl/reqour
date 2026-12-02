@@ -20,6 +20,10 @@ reqour:
           workspace-id: 1
           token: I don't even need to be real
           read-only-template: http://${reqour.core.git.git-providers.gitlab.hostname}/${reqour.core.git.git-providers.gitlab.workspace}/%s.git
+          # Pinned rather than inherited so the URLs the tests assert on are visible here. read-only-template stays
+          # http on purpose: the auth header is https-only, and nothing reads this one over the network in tests.
+          git-url-internal-template: "https://${reqour.core.git.git-providers.gitlab.hostname}/${reqour.core.git.git-providers.gitlab.workspace}/"
+          read-write-template: https://${reqour.core.git.git-providers.gitlab.hostname}/${reqour.core.git.git-providers.gitlab.workspace}/%s.git
           protected-tags-pattern: '*'
           protected-tags-accepted-patterns:
         github:

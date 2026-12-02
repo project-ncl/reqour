@@ -14,6 +14,7 @@ import org.jboss.pnc.api.reqour.dto.InternalSCMCreationResponse;
 import org.jboss.pnc.reqour.common.TestDataSupplier;
 import org.jboss.pnc.reqour.common.TestUtils;
 import org.jboss.pnc.reqour.model.GitHubProjectCreationResult;
+import org.jboss.pnc.reqour.service.translation.GitProvider;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -36,6 +37,7 @@ public class GitHubRepositoryCreationServiceTest {
         Mockito.when(gitHubApiService.getOrCreateInternalRepository(alignedRepositoryName))
                 .thenReturn(new GitHubProjectCreationResult(null, InternalSCMCreationStatus.SUCCESS_CREATED));
         InternalSCMCreationResponse expectedResponse = TestUtils.newlyCreatedSuccess(
+                GitProvider.GITHUB,
                 TestDataSupplier.InternalSCM.INTERNAL_ORGANIZATION_NAME + "/" + alignedRepositoryName,
                 TestDataSupplier.TASK_ID);
 
@@ -55,6 +57,7 @@ public class GitHubRepositoryCreationServiceTest {
         Mockito.when(gitHubApiService.getOrCreateInternalRepository(alignedRepositoryName))
                 .thenReturn(new GitHubProjectCreationResult(null, InternalSCMCreationStatus.SUCCESS_ALREADY_EXISTS));
         InternalSCMCreationResponse expectedResponse = TestUtils.alreadyExistsSuccess(
+                GitProvider.GITHUB,
                 TestDataSupplier.InternalSCM.INTERNAL_ORGANIZATION_NAME + "/" + alignedRepositoryName,
                 TestDataSupplier.TASK_ID);
 

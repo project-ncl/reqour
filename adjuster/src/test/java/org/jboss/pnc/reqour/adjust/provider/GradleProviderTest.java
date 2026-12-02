@@ -619,7 +619,7 @@ class GradleProviderTest {
                 .pncDefaultAlignmentParameters("-Doverride=default")
                 .internalUrl(
                         InternalGitRepositoryUrl.builder()
-                                .readwriteUrl("git@gitlab.com:test-workspace/repo/project.git")
+                                .readwriteUrl("https://gitlab.com/test-workspace/repo/project.git")
                                 .readonlyUrl("https://gitlab.com/test-workspace/repo/project.git")
                                 .build())
                 .build();
@@ -692,7 +692,7 @@ class GradleProviderTest {
                 .brewPullActive(true)
                 .internalUrl(
                         InternalGitRepositoryUrl.builder()
-                                .readwriteUrl("git@gitlab.com:test-workspace/repo/project.git")
+                                .readwriteUrl("https://gitlab.com/test-workspace/repo/project.git")
                                 .readonlyUrl("https://gitlab.com/test-workspace/repo/project.git")
                                 .build())
                 .build();
@@ -770,7 +770,7 @@ class GradleProviderTest {
                 .brewPullActive(false)
                 .internalUrl(
                         InternalGitRepositoryUrl.builder()
-                                .readwriteUrl("git@gitlab.com:test-workspace/repo/project.git")
+                                .readwriteUrl("https://gitlab.com/test-workspace/repo/project.git")
                                 .readonlyUrl("https://gitlab.com/test-workspace/repo/project.git")
                                 .build())
                 .build();
@@ -837,7 +837,7 @@ class GradleProviderTest {
                 .buildType(BuildType.GRADLE)
                 .internalUrl(
                         InternalGitRepositoryUrl.builder()
-                                .readwriteUrl("git@gitlab.com:test-workspace/repo/project.git")
+                                .readwriteUrl("https://gitlab.com/test-workspace/repo/project.git")
                                 .readonlyUrl("https://gitlab.com/test-workspace/repo/project.git")
                                 .build())
                 .build();

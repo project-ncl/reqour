@@ -109,7 +109,7 @@ class AlignmentSuccessTest {
                                                                         .readonlyUrl(
                                                                                 "https://gitlab.com/test-workspace/repo/project.git")
                                                                         .readwriteUrl(
-                                                                                "git@gitlab.com:test-workspace/repo/project.git")
+                                                                                "https://gitlab.com/test-workspace/repo/project.git")
                                                                         .build())
                                                         .upstreamCommit("abc")
                                                         .isRefRevisionInternal(true)

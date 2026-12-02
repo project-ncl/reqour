@@ -17,9 +17,9 @@ reqour:
       git-providers:
         gitlab:
           url: https://${reqour.core.git.git-providers.gitlab.hostname}
-          git-url-internal-template: "git@${reqour.core.git.git-providers.gitlab.hostname}:${reqour.core.git.git-providers.gitlab.workspace}/"
+          git-url-internal-template: "https://${reqour.core.git.git-providers.gitlab.hostname}/${reqour.core.git.git-providers.gitlab.workspace}/"
           read-only-template: https://${reqour.core.git.git-providers.gitlab.hostname}/${reqour.core.git.git-providers.gitlab.workspace}/%s.git
-          read-write-template: git@${reqour.core.git.git-providers.gitlab.hostname}:${reqour.core.git.git-providers.gitlab.workspace}/%s.git
+          read-write-template: https://${reqour.core.git.git-providers.gitlab.hostname}/${reqour.core.git.git-providers.gitlab.workspace}/%s.git
           token: ${GITLAB_TOKEN}
         github:
           url: https://${reqour.core.git.git-providers.github.hostname}

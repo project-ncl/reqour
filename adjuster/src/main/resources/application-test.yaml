@@ -30,7 +30,7 @@ reqour:
           "pncDefaultAlignmentParameters": "-DdependencySource=REST -DrepoRemovalBackup=repositories-backup.xml -DversionSuffixStrip= -DreportNonAligned=true",
           "brewPullActive": false,
           "internalUrl": {
-            "readwriteUrl": "git@gitlab.com:test-workspace/repo/project.git",
+            "readwriteUrl": "https://gitlab.com/test-workspace/repo/project.git",
             "readonlyUrl": "https://gitlab.com/test-workspace/repo/project.git"
           },
           "heartbeatConfig": {

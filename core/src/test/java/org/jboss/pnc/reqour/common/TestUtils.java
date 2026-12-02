@@ -22,6 +22,7 @@ import org.jboss.pnc.api.reqour.dto.RepositoryCloneResponse;
 import org.jboss.pnc.api.reqour.dto.ReqourCallback;
 import org.jboss.pnc.api.reqour.dto.TranslateRequest;
 import org.jboss.pnc.api.reqour.dto.TranslateResponse;
+import org.jboss.pnc.reqour.service.translation.GitProvider;
 
 public class TestUtils {
 
@@ -65,7 +66,15 @@ public class TestUtils {
     }
 
     public static InternalSCMCreationResponse newlyCreatedSuccess(String projectPath, String taskId) {
+        return newlyCreatedSuccess(GitProvider.GITLAB, projectPath, taskId);
+    }
+
+    public static InternalSCMCreationResponse newlyCreatedSuccess(
+            GitProvider gitProvider,
+            String projectPath,
+            String taskId) {
         return createResponse(
+                gitProvider,
                 projectPath,
                 taskId,
                 InternalSCMCreationStatus.SUCCESS_CREATED,
@@ -74,7 +83,15 @@ public class TestUtils {
     }
 
     public static InternalSCMCreationResponse alreadyExistsSuccess(String projectPath, String taskId) {
+        return alreadyExistsSuccess(GitProvider.GITLAB, projectPath, taskId);
+    }
+
+    public static InternalSCMCreationResponse alreadyExistsSuccess(
+            GitProvider gitProvider,
+            String projectPath,
+            String taskId) {
         return createResponse(
+                gitProvider,
                 projectPath,
                 taskId,
                 InternalSCMCreationStatus.SUCCESS_ALREADY_EXISTS,
@@ -86,7 +103,16 @@ public class TestUtils {
             String projectPath,
             String taskId,
             ExceptionResolution exceptionResolution) {
+        return failed(GitProvider.GITLAB, projectPath, taskId, exceptionResolution);
+    }
+
+    public static InternalSCMCreationResponse failed(
+            GitProvider gitProvider,
+            String projectPath,
+            String taskId,
+            ExceptionResolution exceptionResolution) {
         return createResponse(
+                gitProvider,
                 projectPath,
                 taskId,
                 InternalSCMCreationStatus.FAILED,
@@ -94,7 +120,20 @@ public class TestUtils {
                 exceptionResolution);
     }
 
+    /**
+     * GitLab hands out its internal repositories over HTTPS, so its read-write URL is the HTTPS one. GitHub is not
+     * part of that change and keeps the scp-like form, which is why the provider cannot be derived from which
+     * provider happens to be enabled in the test profile.
+     */
+    private static String readwriteUrl(GitProvider gitProvider, String projectPath) {
+        return switch (gitProvider) {
+            case GITLAB -> "https://localhost/" + projectPath + ".git";
+            case GITHUB -> "git@localhost:" + projectPath + ".git";
+        };
+    }
+
     private static InternalSCMCreationResponse createResponse(
+            GitProvider gitProvider,
             String projectPath,
             String taskId,
             InternalSCMCreationStatus creationStatus,
@@ -102,7 +141,7 @@ public class TestUtils {
             ExceptionResolution exceptionResolution) {
         return InternalSCMCreationResponse.builder()
                 .readonlyUrl("http://localhost/" + projectPath + ".git")
-                .readwriteUrl("git@localhost:" + projectPath + ".git")
+                .readwriteUrl(readwriteUrl(gitProvider, projectPath))
                 .status(creationStatus)
                 .callback(
                         ReqourCallback.builder()

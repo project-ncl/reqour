@@ -178,7 +178,7 @@ class SbtProviderTest {
                 .brewPullActive(false)
                 .internalUrl(
                         InternalGitRepositoryUrl.builder()
-                                .readwriteUrl("git@gitlab.com:test-workspace/repo/project.git")
+                                .readwriteUrl("https://gitlab.com/test-workspace/repo/project.git")
                                 .readonlyUrl("https://gitlab.com/test-workspace/repo/project.git")
                                 .build())
                 .build();

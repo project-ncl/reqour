@@ -20,6 +20,10 @@ reqour:
           protected-tags-accepted-patterns:
           url: http://${reqour.core.git.git-providers.gitlab.hostname}
           read-only-template: http://${reqour.core.git.git-providers.gitlab.hostname}/${reqour.core.git.git-providers.gitlab.workspace}/%s.git
+          # Kept on https (unlike the two keys above): the auth header injected for git is https-scoped on purpose,
+          # so the URLs git actually clones from and pushes to must be https for a dev smoke test to work.
+          git-url-internal-template: "https://${reqour.core.git.git-providers.gitlab.hostname}/${reqour.core.git.git-providers.gitlab.workspace}/"
+          read-write-template: https://${reqour.core.git.git-providers.gitlab.hostname}/${reqour.core.git.git-providers.gitlab.workspace}/%s.git
         github:
           enabled: true
           hostname: github.com

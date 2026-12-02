@@ -59,7 +59,6 @@ class JobDefinitionCreatorTest {
                 .internalUrl(
                         InternalGitRepositoryUrl.builder()
                                 .readonlyUrl("https://gitlab.com/org/project.git")
-                                .readonlyUrl("git@gitlab.com:org/project.git")
                                 .build())
                 .ref("foo")
                 .callback(

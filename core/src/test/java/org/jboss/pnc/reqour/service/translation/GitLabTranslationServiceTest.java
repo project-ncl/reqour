@@ -27,21 +27,23 @@ class GitLabTranslationServiceTest {
         String externalUrl = "https://gitlab.com/organization/repo.git";
 
         assertThat(service.get().externalToInternal(externalUrl))
-                .isEqualTo("git@localhost:test-workspace/organization/repo.git");
+                .isEqualTo("https://localhost/test-workspace/organization/repo.git");
     }
 
     @Test
     void externalToInternal_repositoryWithoutGroup_returnsRepositoryUnderMaintainerGroup() {
         String externalUrl = "https://gitlab.com/repo.git";
 
-        assertThat(service.get().externalToInternal(externalUrl)).isEqualTo("git@localhost:test-workspace/repo.git");
+        assertThat(service.get().externalToInternal(externalUrl))
+                .isEqualTo("https://localhost/test-workspace/repo.git");
     }
 
     @Test
     void externalToInternal_repositoryInMaintainerGroup_returnsRepositoryUnderMaintainerGroup() {
         String externalUrl = "https://gitlab.com/test-workspace/repo.git";
 
-        assertThat(service.get().externalToInternal(externalUrl)).isEqualTo("git@localhost:test-workspace/repo.git");
+        assertThat(service.get().externalToInternal(externalUrl))
+                .isEqualTo("https://localhost/test-workspace/repo.git");
     }
 
     @Test

@@ -158,7 +158,7 @@ public class AntProviderTest {
                         .pncDefaultAlignmentParameters("-Doverride=default")
                         .internalUrl(
                                 InternalGitRepositoryUrl.builder()
-                                        .readwriteUrl("git@gitlab.com:test-workspace/repo/project.git")
+                                        .readwriteUrl("https://gitlab.com/test-workspace/repo/project.git")
                                         .readonlyUrl("https://gitlab.com/test-workspace/repo/project.git")
                                         .build())
                         .build(),
@@ -290,7 +290,7 @@ public class AntProviderTest {
                 .brewPullActive(true)
                 .internalUrl(
                         InternalGitRepositoryUrl.builder()
-                                .readwriteUrl("git@gitlab.com:test-workspace/repo/project.git")
+                                .readwriteUrl("https://gitlab.com/test-workspace/repo/project.git")
                                 .readonlyUrl("https://gitlab.com/test-workspace/repo/project.git")
                                 .build())
                 .build();

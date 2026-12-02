@@ -19,6 +19,7 @@ import org.jboss.pnc.api.reqour.rest.InternalSCMRepositoryCreationEndpoint;
 import org.jboss.pnc.reqour.common.TestDataSupplier;
 import org.jboss.pnc.reqour.common.TestUtils;
 import org.jboss.pnc.reqour.common.profile.WithGitHubProvider;
+import org.jboss.pnc.reqour.service.translation.GitProvider;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -97,6 +98,7 @@ public class GitHubInternalSCMRepoCreationEndpointTest {
                 CALLBACK_PATH,
                 objectMapper.writeValueAsString(
                         TestUtils.newlyCreatedSuccess(
+                                GitProvider.GITHUB,
                                 "test-organization/organization-newrepo",
                                 TestDataSupplier.TASK_ID)));
     }
@@ -137,6 +139,7 @@ public class GitHubInternalSCMRepoCreationEndpointTest {
                 CALLBACK_PATH,
                 objectMapper.writeValueAsString(
                         TestUtils.alreadyExistsSuccess(
+                                GitProvider.GITHUB,
                                 "test-organization/organization-existingrepo",
                                 TestDataSupplier.TASK_ID)));
     }
@@ -173,6 +176,7 @@ public class GitHubInternalSCMRepoCreationEndpointTest {
                 CALLBACK_PATH,
                 objectMapper.writeValueAsString(
                         TestUtils.failed(
+                                GitProvider.GITHUB,
                                 "test-organization/organization-repository",
                                 TestDataSupplier.TASK_ID,
                                 ExceptionResolution.builder().reason(errorReason).proposal(errorProposal).build())));
