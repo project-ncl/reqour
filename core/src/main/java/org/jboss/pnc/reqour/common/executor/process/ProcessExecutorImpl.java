@@ -72,7 +72,7 @@ public class ProcessExecutorImpl implements ProcessExecutor {
 
         // Configure consumers for stdout and stderr
         processBuilder.output().consumeLinesWith(MAX_LINE_LENGTH, processContext.getStdoutConsumer()::accept);
-        processBuilder.error().consumeLinesWith(MAX_LINE_LENGTH, processContext.getStderrConsumer()::accept);
+        processBuilder.error().logOnSuccess(false).consumeLinesWith(MAX_LINE_LENGTH, processContext.getStderrConsumer()::accept);
 
         // Run with configured consumers
         processBuilder.run();
