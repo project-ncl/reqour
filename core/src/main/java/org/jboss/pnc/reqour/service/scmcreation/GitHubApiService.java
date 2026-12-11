@@ -107,7 +107,9 @@ public class GitHubApiService {
     @ApplyGuard(GitProviderFaultTolerancePolicy.GIT_PROVIDERS_FAULT_TOLERANCE_GUARD)
     public GHRepository createInternalRepository(String repositoryName, GHOrganization internalOrganization) {
         try {
-            return internalOrganization.createRepository(repositoryName).create();
+            return internalOrganization.createRepository(repositoryName)
+                    .visibility(toGitHubVisibility(gitHubProviderConfig.visibility()))
+                    .create();
         } catch (IOException e) {
             throw new GitHubApiException(
                     String.format(
@@ -160,5 +162,13 @@ public class GitHubApiService {
     @ApplyGuard(GitProviderFaultTolerancePolicy.GIT_PROVIDERS_FAULT_TOLERANCE_GUARD)
     public GHRuleset getRuleset(Integer rulesetId) {
         return gitHubRestClient.getRuleset(gitHubProviderConfig.internalOrganizationName(), rulesetId);
+    }
+
+    private static GHRepository.Visibility toGitHubVisibility(GitProviderConfig.RepositoryVisibility visibility) {
+        return switch (visibility) {
+            case PUBLIC -> GHRepository.Visibility.PUBLIC;
+            case PRIVATE -> GHRepository.Visibility.PRIVATE;
+            case INTERNAL -> GHRepository.Visibility.INTERNAL;
+        };
     }
 }

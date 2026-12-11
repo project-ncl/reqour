@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 import io.smallrye.config.WithConverter;
+import io.smallrye.config.WithDefault;
 import io.smallrye.config.WithParentName;
 
 /**
@@ -33,6 +34,10 @@ public interface GitProviderConfig {
     @WithConverter(StrippedStringConverter.class)
     String token();
 
+    /** Visibility applied to newly created internal SCM repositories. */
+    @WithDefault("PUBLIC")
+    RepositoryVisibility visibility();
+
     @WithParentName
     TagProtectionConfig tagProtection();
 
@@ -41,5 +46,17 @@ public interface GitProviderConfig {
         Optional<String> protectedTagsPattern();
 
         Optional<List<String>> protectedTagsAcceptedPatterns();
+    }
+
+    /**
+     * Visibility of a newly created internal SCM repository. The constants intentionally mirror the visibility levels
+     * supported by both GitLab ({@code org.gitlab4j.api.models.Visibility}) and GitHub
+     * ({@code org.kohsuke.github.GHRepository.Visibility}), so they can be mapped by name.
+     */
+    enum RepositoryVisibility {
+
+        PUBLIC,
+        PRIVATE,
+        INTERNAL;
     }
 }

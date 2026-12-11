@@ -45,9 +45,10 @@ class GitHubApiServiceTest {
         GHRepository repository = Mockito.mock(GHRepository.class);
         Mockito.when(repository.getOwnerName()).thenReturn(TestDataSupplier.InternalSCM.INTERNAL_ORGANIZATION_NAME);
         GHCreateRepositoryBuilder builder = Mockito.mock(GHCreateRepositoryBuilder.class);
+        Mockito.when(builder.visibility(Mockito.any())).thenReturn(builder);
         Mockito.when(builder.create()).thenReturn(repository);
         GHOrganization internalOrganization = Mockito.mock(GHOrganization.class);
-        Mockito.when(internalOrganization.getRepository(Mockito.anyString())).thenReturn(null);
+        Mockito.when(internalOrganization.getRepository(REPOSITORY_NAME)).thenReturn(null);
         Mockito.when(internalOrganization.createRepository(REPOSITORY_NAME)).thenReturn(builder);
         Mockito.when(gitHub.getOrganization(TestDataSupplier.InternalSCM.INTERNAL_ORGANIZATION_NAME))
                 .thenReturn(internalOrganization);

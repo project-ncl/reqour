@@ -19,6 +19,7 @@ import org.gitlab4j.api.models.Group;
 import org.gitlab4j.api.models.GroupParams;
 import org.gitlab4j.api.models.Project;
 import org.gitlab4j.api.models.ProtectedTag;
+import org.gitlab4j.api.models.Visibility;
 import org.jboss.pnc.api.enums.InternalSCMCreationStatus;
 import org.jboss.pnc.reqour.common.exceptions.GitLabApiRuntimeException;
 import org.jboss.pnc.reqour.config.ConfigConstants;
@@ -140,7 +141,11 @@ public class GitLabApiService {
     private GitLabProjectCreationResult _createProject(String projectName, long parentId) {
         try {
             return new GitLabProjectCreationResult(
-                    delegate.getProjectApi().createProject(parentId, projectName),
+                    delegate.getProjectApi()
+                            .createProject(
+                                    parentId,
+                                    new Project().withName(projectName)
+                                            .withVisibility(toGitLabVisibility(gitLabProviderConfig.visibility()))),
                     InternalSCMCreationStatus.SUCCESS_CREATED);
         } catch (GitLabApiException ex) {
             throw new GitLabApiRuntimeException(ex);
@@ -191,5 +196,13 @@ public class GitLabApiService {
         return getProtectedTags(projectIdOrPath).stream()
                 .map(ProtectedTag::getName)
                 .anyMatch(protectedTagsAcceptedPatterns::contains);
+    }
+
+    private static Visibility toGitLabVisibility(GitProviderConfig.RepositoryVisibility visibility) {
+        return switch (visibility) {
+            case PUBLIC -> Visibility.PUBLIC;
+            case PRIVATE -> Visibility.PRIVATE;
+            case INTERNAL -> Visibility.INTERNAL;
+        };
     }
 }
