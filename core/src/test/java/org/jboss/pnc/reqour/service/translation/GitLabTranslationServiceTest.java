@@ -45,6 +45,22 @@ class GitLabTranslationServiceTest {
     }
 
     @Test
+    void externalToInternal_projectPathWhichShouldBeAdjusted_returnsAdjustedProjectPath() {
+        String externalUrl = "https://gitlab.com/foo/bar/repo.git";
+
+        assertThat(service.get().externalToInternal(externalUrl))
+                .isEqualTo("git@localhost:test-workspace/bar/repo.git");
+    }
+
+    @Test
+    void externalToInternal_repositoryInSubGroup_returnsRepositoryWithSubGroupUnderMaintainerGroup() {
+        String externalUrl = "https://gitlab.com/group/subgroup/repo.git";
+
+        assertThat(service.get().externalToInternal(externalUrl))
+                .isEqualTo("git@localhost:test-workspace/group/subgroup/repo.git");
+    }
+
+    @Test
     void externalToInternal_unknownSchema_throwsException() {
         assertThatThrownBy(() -> service.get().externalToInternal("httprd://github.com/repo.git"))
                 .isInstanceOf(InvalidExternalUrlException.class);

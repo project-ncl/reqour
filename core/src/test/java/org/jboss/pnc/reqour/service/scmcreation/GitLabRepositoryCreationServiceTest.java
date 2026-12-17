@@ -204,29 +204,4 @@ class GitLabRepositoryCreationServiceTest {
         Mockito.verify(gitlabApiService)
                 .configureProtectedTags(TestDataSupplier.InternalSCM.DIFFERENT_PROJECT_ID, true);
     }
-
-    @Test
-    void parseProjectPath_noOrganization_setsOnlyRepository() {
-        GitLabRepositoryCreationService.Project project = GitLabRepositoryCreationService.parseProjectPath("repo");
-
-        assertThat(project.organization()).isNull();
-        assertThat(project.repository()).isEqualTo("repo");
-    }
-
-    @Test
-    void parseProjectPath_simpleOrganization_setsOrganizationAndRepository() {
-        GitLabRepositoryCreationService.Project project = GitLabRepositoryCreationService.parseProjectPath("org/repo");
-
-        assertThat(project.organization()).isEqualTo("org");
-        assertThat(project.repository()).isEqualTo("repo");
-    }
-
-    @Test
-    void parseProjectPath_complexOrganization_setsEverythingBeforeLastSlashAsOrganization() {
-        GitLabRepositoryCreationService.Project project = GitLabRepositoryCreationService
-                .parseProjectPath("org/suborg/repo");
-
-        assertThat(project.organization()).isEqualTo("org/suborg");
-        assertThat(project.repository()).isEqualTo("repo");
-    }
 }

@@ -19,7 +19,7 @@ reqour:
           protected-tags-pattern: '*'
           protected-tags-accepted-patterns:
           url: http://${reqour.core.git.git-providers.gitlab.hostname}
-          read-only-template: http://${reqour.core.git.git-providers.gitlab.hostname}/${reqour.core.git.git-providers.gitlab.workspace}/%s.git
+          read-only-template: http://${reqour.core.git.git-providers.gitlab.hostname}/%s.git
         github:
           enabled: true
           hostname: github.com
@@ -29,7 +29,7 @@ reqour:
           protected-tags-pattern: '*'
           protected-tags-accepted-patterns:
           url: http://${reqour.core.git.git-providers.github.hostname}
-          read-only-template: http://${reqour.core.git.git-providers.github.hostname}/${reqour.core.git.git-providers.github.internal-organization}/%s.git
+          read-only-template: http://${reqour.core.git.git-providers.github.hostname}/%s.git
       acceptable-schemes:
         - https
         - http

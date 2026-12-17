@@ -28,6 +28,7 @@ import org.jboss.pnc.reqour.runtime.api.github.model.GHRulesetRule;
 import org.jboss.pnc.reqour.runtime.api.github.model.GHRulesetSourceType;
 import org.jboss.pnc.reqour.runtime.api.github.model.GHRulesetTarget;
 import org.jboss.pnc.reqour.service.scmcreation.GitHubApiService;
+import org.jboss.pnc.reqour.service.translation.TranslationCommons;
 
 public class TestDataSupplier {
 
@@ -40,6 +41,8 @@ public class TestDataSupplier {
 
         private static final String GITLAB_INTERNAL_URL = ConfigProvider.getConfig()
                 .getValue(ConfigConstants.GITLAB_INTERNAL_URL, String.class);
+        private static final String GITLAB_INTERNAL_WORKSPACE = ConfigProvider.getConfig()
+                .getValue(ConfigConstants.GITLAB_INTERNAL_WORKSPACE, String.class);
 
         public static TranslateResponse httpsWithOrganizationAndGitSuffix() {
             return createTranslateResponseFromExternalUrl(
@@ -52,7 +55,9 @@ public class TestDataSupplier {
         }
 
         public static String getInternalUrlWithOrganization() {
-            return GITLAB_INTERNAL_URL + "project/repo.git";
+            return TranslationCommons.interpolateTemplateWithProjectPath(
+                    GITLAB_INTERNAL_URL,
+                    GITLAB_INTERNAL_WORKSPACE + "/project/repo");
         }
     }
 

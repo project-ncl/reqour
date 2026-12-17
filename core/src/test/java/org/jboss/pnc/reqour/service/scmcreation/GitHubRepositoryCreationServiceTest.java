@@ -5,7 +5,6 @@
 package org.jboss.pnc.reqour.service.scmcreation;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import jakarta.inject.Inject;
 
@@ -14,7 +13,6 @@ import org.jboss.pnc.api.reqour.dto.InternalSCMCreationRequest;
 import org.jboss.pnc.api.reqour.dto.InternalSCMCreationResponse;
 import org.jboss.pnc.reqour.common.TestDataSupplier;
 import org.jboss.pnc.reqour.common.TestUtils;
-import org.jboss.pnc.reqour.common.exceptions.InvalidProjectPathException;
 import org.jboss.pnc.reqour.model.GitHubProjectCreationResult;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -67,27 +65,5 @@ public class GitHubRepositoryCreationServiceTest {
                         .build());
 
         assertThat(response).isEqualTo(expectedResponse);
-    }
-
-    @Test
-    void parseProjectPath_noOrganization_setsOnlyRepository() {
-        GitHubRepositoryCreationService.Project project = GitHubRepositoryCreationService.parseProjectPath("repo");
-
-        assertThat(project.organization()).isNull();
-        assertThat(project.repository()).isEqualTo("repo");
-    }
-
-    @Test
-    void parseProjectPath_simpleOrganization_setsOrganizationAndRepository() {
-        GitHubRepositoryCreationService.Project project = GitHubRepositoryCreationService.parseProjectPath("org/repo");
-
-        assertThat(project.organization()).isEqualTo("org");
-        assertThat(project.repository()).isEqualTo("repo");
-    }
-
-    @Test
-    void parseProjectPath_complexOrganization_isInvalid() {
-        assertThatThrownBy(() -> GitHubRepositoryCreationService.parseProjectPath("org/suborg/repo"))
-                .isInstanceOf(InvalidProjectPathException.class);
     }
 }

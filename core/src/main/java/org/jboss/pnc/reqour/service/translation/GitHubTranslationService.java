@@ -6,7 +6,6 @@ package org.jboss.pnc.reqour.service.translation;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
-import org.jboss.pnc.api.reqour.dto.validation.GitRepositoryURLValidator;
 import org.jboss.pnc.reqour.config.ConfigConstants;
 import org.jboss.pnc.reqour.config.GitHubProviderConfig;
 import org.jboss.pnc.reqour.config.GitProvidersConfig;
@@ -20,36 +19,29 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class GitHubTranslationService implements TranslationService {
 
-    private static final String ORGANIZATION_REPOSITORY_SEPARATOR = "-";
-
     private final GitHubProviderConfig gitHubProviderConfig;
-    private final TranslationServiceCommons translationServiceCommons;
+    private final TranslationCommons translationCommons;
+    private final GitHubInternalProjectPathSelector projectPathSelector;
 
     public GitHubTranslationService(
             GitProvidersConfig gitProvidersConfig,
-            TranslationServiceCommons translationServiceCommons) {
+            TranslationCommons translationCommons,
+            GitHubInternalProjectPathSelector projectPathSelector) {
         this.gitHubProviderConfig = gitProvidersConfig.github();
-        this.translationServiceCommons = translationServiceCommons;
+        this.translationCommons = translationCommons;
+        this.projectPathSelector = projectPathSelector;
     }
 
     @Override
     public String externalToInternal(String externalUrl) {
-        GitRepositoryURLValidator.ParsedURL url = translationServiceCommons.parseUrl(externalUrl);
+        log.debug("Computing internal URL for external URL: {}", externalUrl);
 
-        String internalOrganization = gitHubProviderConfig.internalOrganizationName();
-        String repository = adjustRepositoryName(url.getRepository(), url.getOrganization(), internalOrganization);
-        String gitServer = gitHubProviderConfig.gitUrlInternalTemplate();
+        final String projectPath = translationCommons.parseProjectPathFromExternalUrl(externalUrl);
+        final String internalProjectPath = projectPathSelector.computeInternalProjectPath(projectPath);
+        final String internalUrl = TranslationCommons
+                .interpolateTemplateWithProjectPath(gitHubProviderConfig.gitUrlInternalTemplate(), internalProjectPath);
 
-        String internalUrl = TranslationServiceCommons.computeInternalUrl(gitServer, internalOrganization, repository);
         log.info("For external URL '{}' was computed corresponding internal URL as: '{}'", externalUrl, internalUrl);
         return internalUrl;
-    }
-
-    public String adjustRepositoryName(String repository, String organization, String internalOrganization) {
-        String repositoryWithoutGitSuffix = TranslationServiceCommons.removeGitSuffix(repository);
-        if (organization == null || organization.equals(internalOrganization)) {
-            return repositoryWithoutGitSuffix;
-        }
-        return organization + ORGANIZATION_REPOSITORY_SEPARATOR + repositoryWithoutGitSuffix;
     }
 }

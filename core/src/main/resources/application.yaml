@@ -17,15 +17,15 @@ reqour:
       git-providers:
         gitlab:
           url: https://${reqour.core.git.git-providers.gitlab.hostname}
-          git-url-internal-template: "git@${reqour.core.git.git-providers.gitlab.hostname}:${reqour.core.git.git-providers.gitlab.workspace}/"
-          read-only-template: https://${reqour.core.git.git-providers.gitlab.hostname}/${reqour.core.git.git-providers.gitlab.workspace}/%s.git
-          read-write-template: git@${reqour.core.git.git-providers.gitlab.hostname}:${reqour.core.git.git-providers.gitlab.workspace}/%s.git
+          git-url-internal-template: git@${reqour.core.git.git-providers.gitlab.hostname}:%s.git
+          read-only-template: https://${reqour.core.git.git-providers.gitlab.hostname}/%s.git
+          read-write-template: git@${reqour.core.git.git-providers.gitlab.hostname}:%s.git
           token: ${GITLAB_TOKEN}
         github:
           url: https://${reqour.core.git.git-providers.github.hostname}
-          git-url-internal-template: "git@${reqour.core.git.git-providers.github.hostname}:"
-          read-only-template: https://${reqour.core.git.git-providers.github.hostname}/${reqour.core.git.git-providers.github.internal-organization}/%s.git
-          read-write-template: git@${reqour.core.git.git-providers.github.hostname}:${reqour.core.git.git-providers.github.internal-organization}/%s.git
+          git-url-internal-template: git@${reqour.core.git.git-providers.github.hostname}:%s.git
+          read-only-template: https://${reqour.core.git.git-providers.github.hostname}/%s.git
+          read-write-template: git@${reqour.core.git.git-providers.github.hostname}:%s.git
           token: ${GITHUB_TOKEN}
         fault-tolerance:
           description: 'Fault Tolerance Policy for Git Providers'

@@ -18,16 +18,4 @@ public interface InternalSCMRepositoryCreationService {
      * @param creationRequest internal SCM repository creation request
      */
     InternalSCMCreationResponse createInternalSCMRepository(InternalSCMCreationRequest creationRequest);
-
-    /**
-     * Compute project path (under/inside the internal workspace/organization) based on the request's project path.
-     *
-     * @param projectPath provided project path
-     * @return computed project path from the given request
-     */
-    String computeProjectPathInsideInternalWorkspace(String projectPath);
-
-    static String completeTemplateWithProjectPath(String template, String projectPath) {
-        return String.format(template, projectPath);
-    }
 }

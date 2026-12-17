@@ -15,9 +15,9 @@ import lombok.extern.slf4j.Slf4j;
 
 @ApplicationScoped
 @Slf4j
-public class TranslationServiceCommons {
+public class TranslationCommons {
 
-    static final String GIT_SUFFIX = ".git";
+    public static final String GIT_SUFFIX = ".git";
     public static final String URL_PATH_SEPARATOR = "/";
 
     @Inject
@@ -41,12 +41,27 @@ public class TranslationServiceCommons {
         return url;
     }
 
+    public String parseProjectPathFromExternalUrl(String externalUrl) {
+        log.debug("Parsing project path from the provided external URL: {}", externalUrl);
+        GitRepositoryURLValidator.ParsedURL url = parseUrl(externalUrl);
+
+        final String projectPath;
+        final String repository = removeGitSuffix(url.getRepository());
+        if (url.getOrganization() == null) {
+            projectPath = repository;
+        } else {
+            projectPath = String.format("%s/%s", url.getOrganization(), repository);
+        }
+
+        log.info("Parsed project path from external URL ({}) is: {}", externalUrl, projectPath);
+        return projectPath;
+    }
+
     static String removeGitSuffix(String repository) {
         return repository.replace(GIT_SUFFIX, "");
     }
 
-    static String computeInternalUrl(String gitServer, String organization, String repository) {
-        return gitServer + ((organization == null) ? repository : organization + URL_PATH_SEPARATOR + repository)
-                + GIT_SUFFIX;
+    public static String interpolateTemplateWithProjectPath(String template, String projectPath) {
+        return String.format(template, projectPath);
     }
 }

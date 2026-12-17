@@ -29,7 +29,9 @@ import org.jboss.pnc.reqour.common.executor.task.TaskExecutorImpl;
 import org.jboss.pnc.reqour.config.ConfigUtils;
 import org.jboss.pnc.reqour.config.GitProviderConfig;
 import org.jboss.pnc.reqour.runtime.UserLogger;
+import org.jboss.pnc.reqour.service.api.InternalProjectPathSelector;
 import org.jboss.pnc.reqour.service.api.InternalSCMRepositoryCreationService;
+import org.jboss.pnc.reqour.service.translation.TranslationCommons;
 import org.slf4j.Logger;
 
 import lombok.extern.slf4j.Slf4j;
@@ -39,6 +41,7 @@ import lombok.extern.slf4j.Slf4j;
 public class InternalSCMRepositoryCreationEndpointImpl implements InternalSCMRepositoryCreationEndpoint {
 
     private final InternalSCMRepositoryCreationService service;
+    private final InternalProjectPathSelector projectPathSelector;
     private final GitProviderConfig gitProviderConfig;
     private final TaskExecutor taskExecutor;
     private final CallbackSender callbackSender;
@@ -47,11 +50,13 @@ public class InternalSCMRepositoryCreationEndpointImpl implements InternalSCMRep
     @Inject
     public InternalSCMRepositoryCreationEndpointImpl(
             Instance<InternalSCMRepositoryCreationService> service,
+            Instance<InternalProjectPathSelector> projectPathSelector,
             ConfigUtils configUtils,
             TaskExecutorImpl taskExecutor,
             CallbackSender callbackSender,
             @UserLogger Logger userLogger) {
         this.service = service.get();
+        this.projectPathSelector = projectPathSelector.get();
         this.gitProviderConfig = configUtils.getActiveGitProviderConfig();
         this.taskExecutor = taskExecutor;
         this.callbackSender = callbackSender;
@@ -102,18 +107,18 @@ public class InternalSCMRepositoryCreationEndpointImpl implements InternalSCMRep
 
         String projectPath;
         try {
-            projectPath = service.computeProjectPathInsideInternalWorkspace(creationRequest.getProject());
+            projectPath = projectPathSelector.computeInternalProjectPath(creationRequest.getProject());
         } catch (InvalidProjectPathException e) {
             // In case the provided project path in the request is invalid, leave there user's
             projectPath = creationRequest.getProject();
         }
         return InternalSCMCreationResponse.builder()
                 .readonlyUrl(
-                        InternalSCMRepositoryCreationService
-                                .completeTemplateWithProjectPath(gitProviderConfig.readOnlyTemplate(), projectPath))
+                        TranslationCommons
+                                .interpolateTemplateWithProjectPath(gitProviderConfig.readOnlyTemplate(), projectPath))
                 .readwriteUrl(
-                        InternalSCMRepositoryCreationService
-                                .completeTemplateWithProjectPath(gitProviderConfig.readWriteTemplate(), projectPath))
+                        TranslationCommons
+                                .interpolateTemplateWithProjectPath(gitProviderConfig.readWriteTemplate(), projectPath))
                 .status(InternalSCMCreationStatus.FAILED)
                 .callback(
                         ReqourCallback.builder()

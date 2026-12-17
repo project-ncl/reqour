@@ -8,15 +8,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import jakarta.inject.Inject;
 
+import org.jboss.pnc.reqour.service.translation.GitLabProjectPathAdjuster;
 import org.junit.jupiter.api.Test;
 
 import io.quarkus.test.junit.QuarkusTest;
 
 @QuarkusTest
-class GitLabProjectPathModifierTest {
+class GitLabProjectPathAdjusterTest {
 
     @Inject
-    GitLabProjectPathModifier projectPathModifier;
+    GitLabProjectPathAdjuster projectPathModifier;
 
     @Test
     void adjustProjectPath_prefixNotPresent_leavesPathUnchanged() {
