@@ -81,7 +81,7 @@
     <version.jjwt>0.13.0</version.jjwt>
     <version.bouncycastle>1.87</version.bouncycastle>
     <version.assertj-core>3.27.7</version.assertj-core>
-    <version.jgit>7.8.1.202611041320-r</version.jgit>
+    <version.jgit>8.0.0.202612020050-r</version.jgit>
     <version.wiremock>1.8.1</version.wiremock>
     <version.commons-cli>1.11.0</version.commons-cli>
     <version.commons-exec>1.6.0</version.commons-exec>
