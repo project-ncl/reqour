@@ -4,11 +4,8 @@
  */
 package org.jboss.pnc.reqour.service.translation;
 
-import static org.jboss.pnc.reqour.service.translation.TranslationServiceCommons.URL_PATH_SEPARATOR;
-
 import jakarta.enterprise.context.ApplicationScoped;
 
-import org.jboss.pnc.api.reqour.dto.validation.GitRepositoryURLValidator;
 import org.jboss.pnc.reqour.config.ConfigConstants;
 import org.jboss.pnc.reqour.config.GitLabProviderConfig;
 import org.jboss.pnc.reqour.config.GitProvidersConfig;
@@ -26,38 +23,28 @@ import lombok.extern.slf4j.Slf4j;
 public class GitLabTranslationService implements TranslationService {
 
     private final GitLabProviderConfig gitLabProviderConfig;
-    private final TranslationServiceCommons translationServiceCommons;
+    private final TranslationCommons translationCommons;
+    private final GitLabInternalProjectPathSelector projectPathSelector;
 
     public GitLabTranslationService(
             GitProvidersConfig gitProvidersConfig,
-            TranslationServiceCommons translationServiceCommons) {
+            TranslationCommons translationCommons,
+            GitLabInternalProjectPathSelector projectPathSelector) {
         this.gitLabProviderConfig = gitProvidersConfig.gitlab();
-        this.translationServiceCommons = translationServiceCommons;
+        this.translationCommons = translationCommons;
+        this.projectPathSelector = projectPathSelector;
     }
 
     @Override
     public String externalToInternal(String externalUrl) {
-        GitRepositoryURLValidator.ParsedURL url = translationServiceCommons.parseUrl(externalUrl);
+        log.debug("Computing internal URL for external URL: {}", externalUrl);
 
-        String repository = TranslationServiceCommons.removeGitSuffix(url.getRepository());
-        String gitServerWithWorkspace = gitLabProviderConfig.gitUrlInternalTemplate();
-        String organization = computeOrganization(gitServerWithWorkspace, url.getOrganization());
+        final String projectPath = translationCommons.parseProjectPathFromExternalUrl(externalUrl);
+        final String internalProjectPath = projectPathSelector.computeInternalProjectPath(projectPath);
+        final String internalUrl = TranslationCommons
+                .interpolateTemplateWithProjectPath(gitLabProviderConfig.gitUrlInternalTemplate(), internalProjectPath);
 
-        String internalUrl = TranslationServiceCommons
-                .computeInternalUrl(gitServerWithWorkspace, organization, repository);
         log.info("For external URL '{}' was computed corresponding internal URL as: '{}'", externalUrl, internalUrl);
         return internalUrl;
-    }
-
-    private String computeOrganization(String gitServerWithWorkspace, String organization) {
-        if (organization == null || isInternalOrganization(gitServerWithWorkspace, organization)) {
-            return null;
-        }
-
-        return organization;
-    }
-
-    private boolean isInternalOrganization(String gitServerWithWorkspace, String organization) {
-        return gitServerWithWorkspace.endsWith(organization + URL_PATH_SEPARATOR);
     }
 }

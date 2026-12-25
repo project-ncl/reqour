@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: Copyright © 2024 Red Hat, Inc.
  * SPDX-License-Identifier: Apache-2.0
  */
-package org.jboss.pnc.reqour.service.scmcreation;
+package org.jboss.pnc.reqour.service.translation;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -10,6 +10,7 @@ import jakarta.inject.Inject;
 import org.jboss.pnc.reqour.config.ConfigConstants;
 import org.jboss.pnc.reqour.config.GitProvidersConfig;
 import org.jboss.pnc.reqour.config.ProjectPathRewritesConfig;
+import org.jboss.pnc.reqour.service.api.ProjectPathAdjuster;
 
 import io.quarkus.arc.lookup.LookupIfProperty;
 import lombok.extern.slf4j.Slf4j;
@@ -17,12 +18,12 @@ import lombok.extern.slf4j.Slf4j;
 @ApplicationScoped
 @LookupIfProperty(name = ConfigConstants.GITLAB_PROVIDER_ENABLED, stringValue = ConfigConstants.TRUE)
 @Slf4j
-public class GitLabProjectPathModifier implements ProjectPathModifier {
+public class GitLabProjectPathAdjuster implements ProjectPathAdjuster {
 
     private final ProjectPathRewritesConfig projectPathRewritesConfig;
 
     @Inject
-    public GitLabProjectPathModifier(GitProvidersConfig gitProvidersConfig) {
+    public GitLabProjectPathAdjuster(GitProvidersConfig gitProvidersConfig) {
         this.projectPathRewritesConfig = gitProvidersConfig.gitlab().projectNameRewriteRules();
     }
 

@@ -4,6 +4,8 @@
  */
 package org.jboss.pnc.reqour.service.scmcreation;
 
+import static org.jboss.pnc.reqour.service.translation.GitLabInternalProjectPathSelector.parseProjectPath;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -17,7 +19,10 @@ import org.jboss.pnc.reqour.config.ConfigConstants;
 import org.jboss.pnc.reqour.config.GitLabProviderConfig;
 import org.jboss.pnc.reqour.config.GitProvidersConfig;
 import org.jboss.pnc.reqour.model.GitLabProjectCreationResult;
+import org.jboss.pnc.reqour.model.Project;
 import org.jboss.pnc.reqour.service.api.InternalSCMRepositoryCreationService;
+import org.jboss.pnc.reqour.service.translation.GitLabInternalProjectPathSelector;
+import org.jboss.pnc.reqour.service.translation.TranslationCommons;
 
 import io.quarkus.arc.lookup.LookupIfProperty;
 import lombok.extern.slf4j.Slf4j;
@@ -30,48 +35,42 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class GitLabRepositoryCreationService implements InternalSCMRepositoryCreationService {
 
-    private static final String GIT_SUFFIX = ".git";
-
     private final GitLabProviderConfig gitLabProviderConfig;
     private final GitLabApiService gitlabApiService;
-    private final GitLabProjectPathModifier projectPathModifier;
+    private final GitLabInternalProjectPathSelector projectPathSelector;
 
     @Inject
     public GitLabRepositoryCreationService(
             GitProvidersConfig gitProvidersConfig,
             GitLabApiService gitlabApiService,
-            GitLabProjectPathModifier projectPathModifier) {
+            GitLabInternalProjectPathSelector projectPathSelector) {
         this.gitLabProviderConfig = gitProvidersConfig.gitlab();
         this.gitlabApiService = gitlabApiService;
-        this.projectPathModifier = projectPathModifier;
+        this.projectPathSelector = projectPathSelector;
     }
 
     @Override
     public InternalSCMCreationResponse createInternalSCMRepository(InternalSCMCreationRequest creationRequest) {
-        final String workspace = gitLabProviderConfig.workspaceName();
-        final String projectPathInsideWorkspace = computeProjectPathInsideInternalWorkspace(
-                creationRequest.getProject());
-        final String fullWorkspacePath = workspace + "/" + projectPathInsideWorkspace;
-        log.info("Full project path including PNC workspace ({}) is: '{}'", workspace, fullWorkspacePath);
+        final String internalProjectPath = projectPathSelector.computeInternalProjectPath(creationRequest.getProject());
 
-        final Project project = parseProjectPath(fullWorkspacePath);
+        final Project project = parseProjectPath(internalProjectPath);
         final Group projectParent = gitlabApiService
-                .getOrCreateSubgroups(project.organization);
+                .getOrCreateSubgroups(project.getOrganization());
 
         GitLabProjectCreationResult fetchedProjectResult = gitlabApiService.getOrCreateProject(
-                project.repository(),
+                project.getRepository(),
                 projectParent.getId(),
-                fullWorkspacePath);
+                internalProjectPath);
         gitlabApiService.configureProtectedTags(
                 fetchedProjectResult.project().getId(),
                 fetchedProjectResult.status().equals(InternalSCMCreationStatus.SUCCESS_ALREADY_EXISTS));
 
-        String projectReadonlyUrl = InternalSCMRepositoryCreationService.completeTemplateWithProjectPath(
+        String projectReadonlyUrl = TranslationCommons.interpolateTemplateWithProjectPath(
                 gitLabProviderConfig.readOnlyTemplate(),
-                projectPathInsideWorkspace);
-        String projectReadwriteUrl = InternalSCMRepositoryCreationService.completeTemplateWithProjectPath(
+                internalProjectPath);
+        String projectReadwriteUrl = TranslationCommons.interpolateTemplateWithProjectPath(
                 gitLabProviderConfig.readWriteTemplate(),
-                projectPathInsideWorkspace);
+                internalProjectPath);
         log.debug("Readonly URL is: {}", projectReadonlyUrl);
         log.debug("Readwrite URL is: {}", projectReadwriteUrl);
         return InternalSCMCreationResponse.builder()
@@ -80,49 +79,5 @@ public class GitLabRepositoryCreationService implements InternalSCMRepositoryCre
                 .callback(ReqourCallback.builder().id(creationRequest.getTaskId()).status(ResultStatus.SUCCESS).build())
                 .status(fetchedProjectResult.status())
                 .build();
-    }
-
-    @Override
-    public String computeProjectPathInsideInternalWorkspace(String projectPath) {
-        log.info("Computing project path for the project: {}", projectPath);
-        projectPath = projectPathModifier.adjustProjectPath(projectPath);
-        Project parsedProjectPathInWorkspace = parseProjectPath(projectPath);
-
-        String adjustedProjectPath = subgroupNameIsEmptyOrMatchesWorkspace(parsedProjectPathInWorkspace.organization())
-                ? parsedProjectPathInWorkspace.repository()
-                : projectPath;
-        log.info(
-                "Computed project path inside the internal workspace ({}) is: {}",
-                gitLabProviderConfig.workspaceName(),
-                adjustedProjectPath);
-        return adjustedProjectPath;
-    }
-
-    private boolean subgroupNameIsEmptyOrMatchesWorkspace(String subgroupName) {
-        return subgroupName == null || subgroupName.equals(gitLabProviderConfig.workspaceName());
-    }
-
-    static Project parseProjectPath(String projectPath) {
-        if (projectPath.endsWith(GIT_SUFFIX)) {
-            projectPath = projectPath.replace(GIT_SUFFIX, "");
-        }
-
-        int lastSlashIndex = projectPath.lastIndexOf('/');
-
-        if (lastSlashIndex < 0) {
-            return new Project(null, projectPath);
-        }
-
-        return new Project(projectPath.substring(0, lastSlashIndex), projectPath.substring(lastSlashIndex + 1));
-    }
-
-    /**
-     * Representation of a project as its organization and the repository inside the organization.
-     *
-     * @param organization (sub)group, in which a repository is located, e.g. 'pnc-workspace', or
-     *        'pnc-workspace/lightwell-builds'
-     * @param repository specific repository
-     */
-    record Project(String organization, String repository) {
     }
 }
